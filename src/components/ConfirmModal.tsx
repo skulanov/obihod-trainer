@@ -64,7 +64,7 @@ export function ConfirmModal({
             onClick={onConfirm}
             className={`px-4 py-2 min-h-[44px] rounded-md text-sm font-semibold text-white transition-colors whitespace-nowrap cursor-pointer ${
               destructive
-                ? 'bg-rubric hover:bg-rubric-hover'
+                ? 'bg-error hover:bg-error-hover'
                 : 'bg-ink hover:bg-ink/90'
             }`}
           >

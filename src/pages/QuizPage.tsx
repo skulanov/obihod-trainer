@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { AudioPlayerPanel } from '../components/AudioPlayerPanel.tsx';
 import { ConfirmModal } from '../components/ConfirmModal.tsx';
+import { getKneesForCategoryAndGlas } from '../domain/parser.ts';
 import {
   getRemainingCount,
   getVerdictLabel,
@@ -86,6 +87,16 @@ export function QuizPage({
     [catalogItems]
   );
 
+  const availableKneesForSelectedGlas = useMemo(() => {
+    if (!session || selectedGlas === null) return null;
+    const items = getKneesForCategoryAndGlas(
+      catalogItems,
+      session.config.category,
+      selectedGlas
+    );
+    return new Set<KneeCode>(items.map((item) => item.knee));
+  }, [catalogItems, session, selectedGlas]);
+
   // Reset input selections whenever the active turn changes
   useEffect(() => {
     setSelectedGlas(null);
@@ -133,6 +144,21 @@ export function QuizPage({
       onRecordReplay();
     }
     void player.play(targetUrl, true);
+  };
+
+  const handleGlasSelect = (glas: GlasNumber) => {
+    setSelectedGlas(glas);
+    setValidationError(null);
+    if (session && selectedKnee !== null) {
+      const kneesInGlas = getKneesForCategoryAndGlas(
+        catalogItems,
+        session.config.category,
+        glas
+      );
+      if (!kneesInGlas.some((item) => item.knee === selectedKnee)) {
+        setSelectedKnee(null);
+      }
+    }
   };
 
   const handleKneeButtonClick = (knee: KneeCode) => {
@@ -196,8 +222,7 @@ export function QuizPage({
       }
 
       if (!isTurnFinished && /^[1-8]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        setSelectedGlas(Number(e.key) as GlasNumber);
-        setValidationError(null);
+        handleGlasSelect(Number(e.key) as GlasNumber);
       }
     };
 
@@ -322,10 +347,7 @@ export function QuizPage({
                   type="button"
                   aria-pressed={active}
                   aria-label={`Глас ${g}`}
-                  onClick={() => {
-                    setSelectedGlas(g);
-                    setValidationError(null);
-                  }}
+                  onClick={() => handleGlasSelect(g)}
                   className={`min-h-[48px] rounded-md border font-mono text-base font-semibold tabular-nums transition-colors ${
                     active
                       ? 'bg-rubric text-white border-rubric'
@@ -339,25 +361,36 @@ export function QuizPage({
           </div>
         </fieldset>
 
-        {/* Knee constant full list (ВИК-08: never narrowed!) */}
+        {/* Knees — filtered by selected glas availability */}
         <fieldset disabled={isTurnFinished} className="space-y-3">
           <legend className="text-sm font-semibold text-ink">Колено</legend>
 
           <div className="grid grid-cols-3 sm:grid-cols-9 gap-2">
             {ALL_KNEES.map((k) => {
               const active = selectedKnee === k;
+              const isAvailable =
+                availableKneesForSelectedGlas === null ||
+                availableKneesForSelectedGlas.has(k);
+              const isDisabled = isTurnFinished || !isAvailable;
               return (
                 <button
                   key={k}
                   type="button"
+                  disabled={isDisabled}
                   aria-pressed={active}
-                  aria-label={`Колено ${formatKneeLabel(k)}`}
+                  aria-label={
+                    isAvailable
+                      ? `Колено ${formatKneeLabel(k)}`
+                      : `Колено ${formatKneeLabel(k)} отсутствует в гласе ${selectedGlas}`
+                  }
                   onClick={() => handleKneeButtonClick(k)}
                   className={`min-h-[48px] px-1 rounded-md border flex flex-col items-center justify-center transition-colors ${
-                    active
-                      ? 'bg-rubric text-white border-rubric'
-                      : 'bg-canvas text-ink border-border hover:border-border-strong'
-                  } disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer`}
+                    !isAvailable
+                      ? 'bg-subtle/60 text-ink-faint border-border/50 opacity-40 cursor-not-allowed'
+                      : active
+                        ? 'bg-rubric text-white border-rubric cursor-pointer'
+                        : 'bg-canvas text-ink border-border hover:border-border-strong cursor-pointer'
+                  } disabled:cursor-not-allowed ${isTurnFinished && isAvailable ? 'disabled:opacity-60' : ''}`}
                 >
                   <span className="font-mono text-base font-semibold leading-none">
                     {k}
@@ -365,7 +398,7 @@ export function QuizPage({
                   {k === 'К' && (
                     <span
                       className={`text-[10px] mt-0.5 leading-none ${
-                        active ? 'text-white/85' : 'text-ink-faint'
+                        active && isAvailable ? 'text-white/85' : 'text-ink-faint'
                       }`}
                     >
                       конечн.
@@ -396,7 +429,7 @@ export function QuizPage({
               className={`rounded-md border p-4 space-y-2.5 ${
                 lastAttempt.isCorrect
                   ? 'bg-correct-soft border-correct/25'
-                  : 'bg-rubric-soft border-rubric/20'
+                  : 'bg-error-soft border-error/20'
               }`}
             >
               <div className="flex items-center gap-2 font-semibold text-sm">
@@ -407,11 +440,11 @@ export function QuizPage({
                   />
                 ) : (
                   <XCircle
-                    className="w-5 h-5 text-rubric shrink-0"
+                    className="w-5 h-5 text-error shrink-0"
                     aria-hidden="true"
                   />
                 )}
-                <span className={lastAttempt.isCorrect ? 'text-correct' : 'text-rubric'}>
+                <span className={lastAttempt.isCorrect ? 'text-correct' : 'text-error'}>
                   {getVerdictLabel(lastAttempt.verdict)}
                 </span>
               </div>
@@ -425,7 +458,7 @@ export function QuizPage({
                     />
                   ) : (
                     <XCircle
-                      className="w-4 h-4 text-rubric shrink-0"
+                      className="w-4 h-4 text-error shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -443,7 +476,7 @@ export function QuizPage({
                     />
                   ) : (
                     <XCircle
-                      className="w-4 h-4 text-rubric shrink-0"
+                      className="w-4 h-4 text-error shrink-0"
                       aria-hidden="true"
                     />
                   )}

@@ -132,15 +132,10 @@ export function SetupPage({
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
-      <div className="space-y-2">
-        <div className="text-xs text-ink-muted">Параметры упражнения</div>
+      <div>
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">
-          Настройка викторины
+          Настройка тренажёра
         </h1>
-        <p className="text-sm text-ink-muted">
-          Выберите категорию, нужные гласы и режим. Выборка формируется только по
-          фактически доступным аудиозаписям.
-        </p>
       </div>
 
       {activeSession && (
@@ -168,8 +163,6 @@ export function SetupPage({
         <h2 className="text-sm font-semibold text-ink">1. Категория песнопений</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {ALL_CATEGORIES.map((cat) => {
-            const count = catalogItems.filter((i) => i.category === cat).length;
-            const glasesCount = getAvailableGlasesForCategory(catalogItems, cat).length;
             const active = category === cat;
 
             return (
@@ -178,25 +171,15 @@ export function SetupPage({
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleCategoryChange(cat)}
-                className={`p-4 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`p-4 min-h-[56px] rounded-lg border text-center transition-colors cursor-pointer ${
                   active
-                    ? 'bg-surface border-rubric ring-1 ring-rubric'
-                    : 'bg-surface border-border hover:border-border-strong'
+                    ? 'bg-rubric text-white border-rubric'
+                    : 'bg-surface text-ink border-border hover:border-border-strong'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-serif text-xl font-semibold text-ink">
-                    {CATEGORY_LABELS[cat]}
-                  </span>
-                  <span className="font-mono text-xs text-ink-muted tabular-nums">
-                    {count} зап.
-                  </span>
-                </div>
-                <div className="mt-1 text-xs text-ink-muted">
-                  {glasesCount > 0
-                    ? `Доступно гласов: ${glasesCount} из 8`
-                    : 'Записей пока нет'}
-                </div>
+                <span className="font-serif text-xl font-semibold">
+                  {CATEGORY_LABELS[cat]}
+                </span>
               </button>
             );
           })}
@@ -206,7 +189,7 @@ export function SetupPage({
       {/* Step 2: Glases */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-ink">2. Гласы (от 1 до 8)</h2>
+          <h2 className="text-sm font-semibold text-ink">2. Гласы</h2>
           <div className="flex items-center gap-3 text-xs">
             <button
               type="button"
@@ -214,7 +197,7 @@ export function SetupPage({
               onClick={handleSelectAll}
               className="text-rubric font-medium hover:underline disabled:opacity-40 cursor-pointer"
             >
-              Выбрать все доступные
+              Выбрать все
             </button>
             <span aria-hidden="true" className="text-border-strong">
               ·
@@ -252,7 +235,7 @@ export function SetupPage({
                     : `Глас ${g}, нет записей`
                 }
                 onClick={() => handleToggleGlas(g)}
-                className={`p-3 min-h-[68px] rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
+                className={`p-3 min-h-[52px] rounded-lg border flex items-center justify-center transition-colors ${
                   !available
                     ? 'bg-subtle/60 border-border/60 text-ink-faint cursor-not-allowed opacity-65'
                     : checked
@@ -262,13 +245,6 @@ export function SetupPage({
               >
                 <span className="font-mono text-lg font-semibold tabular-nums leading-none">
                   {g}
-                </span>
-                <span
-                  className={`text-[11px] leading-tight text-center ${
-                    checked ? 'text-white/85' : 'text-ink-faint'
-                  }`}
-                >
-                  {available ? `${kneesCount} кол.` : 'нет'}
                 </span>
               </button>
             );
@@ -316,36 +292,22 @@ export function SetupPage({
         </div>
       </section>
 
-      {/* Summary & Launch */}
-      <section className="bg-surface border border-border rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="text-sm font-medium text-ink">
-            Выбрано гласов:{' '}
-            <span className="font-mono tabular-nums font-semibold">
-              {selectedGlases.length}
-            </span>{' '}
-            <span aria-hidden="true" className="text-ink-faint mx-1">
-              ·
-            </span>{' '}
-            Уникальных колен:{' '}
-            <span className="font-mono tabular-nums font-semibold">{pool.length}</span>
-          </div>
-          {pool.length === 0 && (
-            <p className="text-xs text-rubric">
-              Выберите хотя бы один доступный глас, чтобы начать тренировку.
-            </p>
-          )}
-        </div>
-
+      {/* Launch */}
+      <section className="flex flex-col items-center gap-3 pt-2">
         <button
           type="button"
           disabled={pool.length === 0}
           onClick={handleLaunch}
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] rounded-md bg-rubric text-white font-semibold text-sm hover:bg-rubric-hover disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-8 py-3 min-h-[46px] rounded-md bg-rubric text-white font-semibold text-sm hover:bg-rubric-hover disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <span>Начать</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
+        {pool.length === 0 && (
+          <p className="text-xs text-error text-center">
+            Выберите хотя бы один доступный глас, чтобы начать тренировку.
+          </p>
+        )}
       </section>
     </div>
   );

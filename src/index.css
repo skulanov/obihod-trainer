@@ -5,21 +5,28 @@
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #faf9f6;
+  --color-canvas: #faf8f3;
   --color-surface: #ffffff;
-  --color-subtle: #f2f0ea;
-  --color-border: #e4e1d8;
-  --color-border-strong: #cec9bc;
-  --color-ink: #1d1b18;
-  --color-ink-muted: #5d594f;
-  --color-ink-faint: #7b766b;
-  --color-rubric: #8c232d;
-  --color-rubric-hover: #711b23;
-  --color-rubric-soft: #f8ecee;
-  --color-correct: #1e6b43;
-  --color-correct-soft: #edf7f1;
-  --color-warn: #945611;
-  --color-warn-soft: #fdf5e8;
+  --color-subtle: #f1ede4;
+  --color-border: #e3ddd0;
+  --color-border-strong: #ccc4b3;
+  --color-ink: #1e1b16;
+  --color-ink-muted: #5c564a;
+  --color-ink-faint: #787162;
+
+  /* Soft dark beeswax candle accent */
+  --color-rubric: #7a5a2c;
+  --color-rubric-hover: #624722;
+  --color-rubric-soft: #f4ede0;
+
+  /* Semantic feedback colors */
+  --color-correct: #256442;
+  --color-correct-soft: #edf5f0;
+  --color-error: #9c3a3a;
+  --color-error-hover: #822e2e;
+  --color-error-soft: #f8eeec;
+  --color-warn: #8d5414;
+  --color-warn-soft: #faf3e4;
 }
 
 @layer base {

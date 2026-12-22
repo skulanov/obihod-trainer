@@ -58,7 +58,7 @@ export function AudioPlayerPanel({
       {hasError ? (
         <div
           role="alert"
-          className="flex items-start gap-3 p-4 rounded-md bg-rubric-soft border border-rubric/20 text-rubric"
+          className="flex items-start gap-3 p-4 rounded-md bg-error-soft border border-error/20 text-error"
         >
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-sm">

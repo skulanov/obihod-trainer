@@ -21,10 +21,10 @@ export function Layout({ route, hasActiveSession, onNavigate, children }: Layout
       <header className="bg-surface border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
           <a
-            href={buildHashUrl(trainingTarget)}
+            href={buildHashUrl({ page: 'setup' })}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(trainingTarget);
+              onNavigate({ page: 'setup' });
             }}
             className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-rubric transition-colors truncate"
           >

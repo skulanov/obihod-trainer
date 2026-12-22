@@ -255,11 +255,11 @@ export default function App() {
       ) : catalogError ? (
         <div
           role="alert"
-          className="max-w-xl mx-auto bg-surface border border-rubric/30 rounded-lg p-6 space-y-4"
+          className="max-w-xl mx-auto bg-surface border border-error/30 rounded-lg p-6 space-y-4"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle
-              className="w-5 h-5 text-rubric shrink-0 mt-0.5"
+              className="w-5 h-5 text-error shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <div className="space-y-1">
