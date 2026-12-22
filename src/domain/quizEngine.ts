@@ -1,18 +1,18 @@
 import { normalizeKnee } from './parser.ts';
-import type {
-  ActiveQuizSession,
-  AnswerVerdict,
-  CatalogItem,
-  CheckedAttempt,
-  CurrentTurnState,
-  ExerciseSnapshot,
-  ExerciseTurnRecord,
-  FinalSessionStatus,
-  GlasNumber,
-  KneeCode,
-  QuizConfig,
-  QuizMode,
-  TrainingSessionRecord,
+import {
+  getAcceptedGlasesForTarget,
+  type ActiveQuizSession,
+  type AnswerVerdict,
+  type CatalogItem,
+  type CheckedAttempt,
+  type CurrentTurnState,
+  type ExerciseSnapshot,
+  type ExerciseTurnRecord,
+  type FinalSessionStatus,
+  type GlasNumber,
+  type QuizConfig,
+  type QuizMode,
+  type TrainingSessionRecord,
 } from './types.ts';
 
 export type RandomFn = () => number;
@@ -116,10 +116,11 @@ export interface EvaluationValidationError {
 
 /**
  * Evaluates a user's glas & knee guess separately against the hidden exercise.
- * Accepts raw knee input and normalizes it (`1a` = `1а`, `2a` = `2а`, `К` = `к` = `K` = `k`).
+ * Accepts raw knee input and normalizes it (`1a` = `1а`, `2a` = `2а`, `3a` = `3а`, `К` = `к` = `K` = `k`).
+ * For stichera final cadence (`stih`, knee `К`), glases 1, 4, and 8 are identical and all accepted.
  */
 export function evaluateAnswer(
-  target: Pick<CatalogItem, 'glas' | 'knee'>,
+  target: Pick<CatalogItem, 'glas' | 'knee'> & Partial<Pick<CatalogItem, 'category'>>,
   selectedGlas: GlasNumber | null,
   selectedKneeRaw: string | null,
   timestamp = Date.now()
@@ -138,11 +139,11 @@ export function evaluateAnswer(
   if (!normalizedKnee) {
     return {
       ok: false,
-      message: 'Укажите допустимое обозначение колена: 1, 1a, 2, 2a, 3, 4, 5 или К.',
+      message: 'Укажите допустимое обозначение колена: 1, 1a, 2, 2a, 3, 3a, 4, 5 или К.',
     };
   }
 
-  const glasCorrect = selectedGlas === target.glas;
+  const glasCorrect = getAcceptedGlasesForTarget(target).includes(selectedGlas);
   const kneeCorrect = normalizedKnee === target.knee;
   const isCorrect = glasCorrect && kneeCorrect;
 
@@ -258,7 +259,7 @@ export function submitAttemptOnSession(
   }
 
   const evalResult = evaluateAnswer(
-    { glas: turn.glas, knee: turn.knee },
+    { category: turn.category, glas: turn.glas, knee: turn.knee },
     selectedGlas,
     selectedKneeRaw,
     now

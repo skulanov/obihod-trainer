@@ -17,6 +17,8 @@ const KNEE_MAP: Record<string, KneeCode> = {
   '2a': '2a',
   '2а': '2a', // Cyrillic а -> canonical Latin 2a
   '3': '3',
+  '3a': '3a',
+  '3а': '3a', // Cyrillic а -> canonical Latin 3a
   '4': '4',
   '5': '5',
   'к': 'К',
@@ -27,7 +29,7 @@ const KNEE_MAP: Record<string, KneeCode> = {
 
 /**
  * Normalizes a knee string (file token or keyboard input) to a canonical KneeCode.
- * Returns null if the token is not one of the 8 valid canonical knees.
+ * Returns null if the token is not one of the 9 valid canonical knees.
  */
 export function normalizeKnee(raw: string): KneeCode | null {
   const trimmed = raw.trim();
@@ -62,7 +64,7 @@ export type ParseFilenameResult =
 
 /**
  * Strictly parses an audio filename matching `<category>_<glas>_<knee>.mp3`.
- * Case-insensitive for category and `.mp3` extension; normalizes `1a`/`1а`, `2a`/`2а`, `К`/`к`/`K`/`k`.
+ * Case-insensitive for category and `.mp3` extension; normalizes `1a`/`1а`, `2a`/`2а`, `3a`/`3а`, `К`/`к`/`K`/`k`.
  */
 export function parseAudioFilename(filename: string): ParseFilenameResult {
   const baseName = filename.trim();
@@ -123,7 +125,7 @@ export function parseAudioFilename(filename: string): ParseFilenameResult {
     return {
       ok: false,
       filename,
-      reason: `Некорректное обозначение колена «${rawKnee}». Допустимы только: 1, 1a, 2, 2a, 3, 4, 5, К.`,
+      reason: `Некорректное обозначение колена «${rawKnee}». Допустимы только: 1, 1a, 2, 2a, 3, 3a, 4, 5, К.`,
     };
   }
 
@@ -161,9 +163,10 @@ const KNEE_ORDER: Record<KneeCode, number> = {
   '2': 2,
   '2a': 3,
   '3': 4,
-  '4': 5,
-  '5': 6,
-  'К': 7,
+  '3a': 5,
+  '4': 6,
+  '5': 7,
+  'К': 8,
 };
 
 export function compareCatalogItems(a: CatalogItem, b: CatalogItem): number {

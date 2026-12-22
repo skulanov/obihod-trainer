@@ -2,13 +2,36 @@ export type CategoryCode = 'trop' | 'stih';
 
 export type GlasNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-export type KneeCode = '1' | '1a' | '2' | '2a' | '3' | '4' | '5' | 'К';
+export type KneeCode = '1' | '1a' | '2' | '2a' | '3' | '3a' | '4' | '5' | 'К';
 
 export const ALL_CATEGORIES: readonly CategoryCode[] = ['trop', 'stih'] as const;
 
 export const ALL_GLASES: readonly GlasNumber[] = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
-export const ALL_KNEES: readonly KneeCode[] = ['1', '1a', '2', '2a', '3', '4', '5', 'К'] as const;
+export const ALL_KNEES: readonly KneeCode[] = ['1', '1a', '2', '2a', '3', '3a', '4', '5', 'К'] as const;
+
+/** Stichera tones whose final cadence (К) melodies are identical. */
+export const STIH_SHARED_FINAL_GLASES: readonly GlasNumber[] = [1, 4, 8] as const;
+
+export function isSharedStihFinal(target: {
+  category?: CategoryCode;
+  glas: GlasNumber;
+  knee: KneeCode;
+}): boolean {
+  return (
+    target.category === 'stih' &&
+    target.knee === 'К' &&
+    STIH_SHARED_FINAL_GLASES.includes(target.glas)
+  );
+}
+
+export function getAcceptedGlasesForTarget(target: {
+  category?: CategoryCode;
+  glas: GlasNumber;
+  knee: KneeCode;
+}): readonly GlasNumber[] {
+  return isSharedStihFinal(target) ? STIH_SHARED_FINAL_GLASES : [target.glas];
+}
 
 export const CATEGORY_LABELS: Record<CategoryCode, string> = {
   trop: 'Тропари',

@@ -21,6 +21,7 @@ import {
   ALL_KNEES,
   CATEGORY_LABELS,
   formatKneeLabel,
+  isSharedStihFinal,
   type ActiveQuizSession,
   type CatalogItem,
   type CategoryCode,
@@ -307,7 +308,7 @@ export function QuizPage({
         </div>
       )}
 
-      {/* Answer controls (Glas 1-8 and constant 8 Knees) */}
+      {/* Answer controls (Glas 1-8 and constant 9 Knees) */}
       <div className="bg-surface border border-border rounded-lg p-5 sm:p-6 space-y-6">
         {/* Glas 1-8 */}
         <fieldset disabled={isTurnFinished} className="space-y-3">
@@ -342,7 +343,7 @@ export function QuizPage({
         <fieldset disabled={isTurnFinished} className="space-y-3">
           <legend className="text-sm font-semibold text-ink">Колено</legend>
 
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+          <div className="grid grid-cols-3 sm:grid-cols-9 gap-2">
             {ALL_KNEES.map((k) => {
               const active = selectedKnee === k;
               return (
@@ -457,11 +458,19 @@ export function QuizPage({
               </div>
 
               {lastAttempt.isCorrect ? (
-                <p className="text-xs text-ink-muted">
-                  {turn.attempts.length === 1
-                    ? 'Засчитано с первой попытки.'
-                    : `Верный ответ найден с ${turn.attempts.length}-й попытки.`}
-                </p>
+                <div className="text-xs text-ink-muted space-y-1">
+                  <p>
+                    {turn.attempts.length === 1
+                      ? 'Засчитано с первой попытки.'
+                      : `Верный ответ найден с ${turn.attempts.length}-й попытки.`}
+                  </p>
+                  {isSharedStihFinal(turn) && (
+                    <p>
+                      Конечное колено совпадает у стихирных гласов 1, 4 и 8 — засчитан
+                      любой из них.
+                    </p>
+                  )}
+                </div>
               ) : (
                 <p className="text-xs text-ink-muted">
                   Прослушайте запись ещё раз и попробуйте уточнить ответ или откройте
@@ -476,10 +485,17 @@ export function QuizPage({
               <div className="flex items-center gap-2 text-sm font-semibold text-warn">
                 <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Правильный ответ: Глас {turn.glas} · Колено{' '}
-                  {formatKneeLabel(turn.knee)}
+                  Правильный ответ:{' '}
+                  {isSharedStihFinal(turn) ? 'Глас 1, 4 или 8' : `Глас ${turn.glas}`} ·
+                  Колено {formatKneeLabel(turn.knee)}
                 </span>
               </div>
+              {isSharedStihFinal(turn) && (
+                <p className="text-xs text-ink-muted">
+                  Конечное колено совпадает у стихирных гласов 1, 4 и 8 — засчитывается
+                  любой из этих трёх ответов.
+                </p>
+              )}
               <p className="text-xs text-ink-muted">
                 Просмотр ответа зафиксирован.{' '}
                 {session.config.mode === 'finite'

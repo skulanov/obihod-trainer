@@ -105,7 +105,7 @@ test('КАТ-05: отклонение некорректных имён файл
   const invalidFiles = [
     'other_1_1.mp3',
     'trop_9_1.mp3',
-    'stih_2_3a.mp3',
+    'stih_2_6a.mp3',
     'trop_1_.mp3',
     'trop_0_1.mp3',
     'trop_1_6.mp3',
@@ -266,8 +266,8 @@ test('ВИК-06: бесконечный режим продолжает выда
 });
 
 // ВИК-08 & Подсказка («Показать ответ»): полный постоянный список колен и сохранение упражнения в конечном наборе после подсказки.
-test('ВИК-08 и правило подсказки: константный список из 8 колен и повтор после раскрытия ответа', () => {
-  assert.deepEqual([...ALL_KNEES], ['1', '1a', '2', '2a', '3', '4', '5', 'К']);
+test('ВИК-08 и правило подсказки: константный список из 9 колен и повтор после раскрытия ответа', () => {
+  assert.deepEqual([...ALL_KNEES], ['1', '1a', '2', '2a', '3', '3a', '4', '5', 'К']);
 
   const catalog = buildCatalogFromFilenames(['trop_1_1.mp3']).catalog;
   let session = createActiveQuizSession(
@@ -316,4 +316,78 @@ test('АУД-01 и статистика без данных: ошибка вос
   const hist = computeHistoricalBreakdowns([record]);
   assert.equal(hist.overallFirstTryAccuracy, null);
   assert.equal(hist.byCategory.stih.firstTryAccuracy, null);
+});
+
+test('Стихира 4 гласа: поддержка колена 3a и нормализация 3a/3а', () => {
+  const latin = parseAudioFilename('stih_4_3a.mp3');
+  const cyrillic = parseAudioFilename('stih_4_3а.mp3');
+  assert.equal(latin.ok, true);
+  assert.equal(cyrillic.ok, true);
+  if (latin.ok && cyrillic.ok) {
+    assert.equal(latin.item.knee, '3a');
+    assert.equal(cyrillic.item.knee, '3a');
+    assert.equal(latin.item.id, 'stih:4:3a');
+    assert.equal(cyrillic.item.id, 'stih:4:3a');
+  }
+
+  const conflict = buildCatalogFromFilenames(['stih_4_3a.mp3', 'stih_4_3а.mp3']);
+  assert.equal(conflict.errors.length, 1);
+  assert.equal(conflict.errors[0].type, 'conflict');
+
+  const ok = evaluateAnswer({ category: 'stih', glas: 4, knee: '3a' }, 4, '3а');
+  assert.equal(ok.ok && ok.attempt.isCorrect, true);
+});
+
+test('Стихиры 1, 4, 8 гласов: любое из трёх совпадающих конечных колен засчитывается как верное', () => {
+  const shared = [1, 4, 8] as const;
+
+  for (const targetGlas of shared) {
+    const target = { category: 'stih' as const, glas: targetGlas, knee: 'К' as const };
+    for (const guessGlas of shared) {
+      const res = evaluateAnswer(target, guessGlas, 'К');
+      assert.equal(res.ok, true);
+      if (res.ok) {
+        assert.equal(res.attempt.glasCorrect, true);
+        assert.equal(res.attempt.kneeCorrect, true);
+        assert.equal(res.attempt.isCorrect, true);
+        assert.equal(res.attempt.verdict, 'both_correct');
+      }
+    }
+
+    // Другой глас не засчитывается
+    const wrongGlas = evaluateAnswer(target, 2, 'К');
+    assert.equal(wrongGlas.ok && wrongGlas.attempt.glasCorrect, false);
+    assert.equal(wrongGlas.ok && wrongGlas.attempt.kneeCorrect, true);
+    assert.equal(wrongGlas.ok && wrongGlas.attempt.isCorrect, false);
+
+    // Другое колено не засчитывается
+    const wrongKnee = evaluateAnswer(target, targetGlas, '1');
+    assert.equal(wrongKnee.ok && wrongKnee.attempt.kneeCorrect, false);
+    assert.equal(wrongKnee.ok && wrongKnee.attempt.isCorrect, false);
+  }
+
+  // На тропарях и не-конечных коленах стихир правило не действует
+  const tropFinal = evaluateAnswer({ category: 'trop', glas: 4, knee: 'К' }, 1, 'К');
+  assert.equal(tropFinal.ok && tropFinal.attempt.glasCorrect, false);
+  assert.equal(tropFinal.ok && tropFinal.attempt.isCorrect, false);
+
+  const stihNonFinal = evaluateAnswer({ category: 'stih', glas: 1, knee: '1' }, 4, '1');
+  assert.equal(stihNonFinal.ok && stihNonFinal.attempt.glasCorrect, false);
+  assert.equal(stihNonFinal.ok && stihNonFinal.attempt.isCorrect, false);
+
+  // Проверка внутри игровой сессии
+  const catalog = buildCatalogFromFilenames(['stih_1_К.mp3']).catalog;
+  const session = createActiveQuizSession(
+    { category: 'stih', glases: [1], mode: 'finite' },
+    catalog.items,
+    () => 0,
+    1000
+  );
+  assert.ok(session);
+  const solved = submitAttemptOnSession(session, 8, 'К', 2000);
+  assert.equal(solved.ok, true);
+  if (solved.ok) {
+    assert.equal(solved.attempt.isCorrect, true);
+    assert.deepEqual(solved.session.solvedIds, ['stih:1:К']);
+  }
 });
